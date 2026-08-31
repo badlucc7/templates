@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lara Smile — Mesaj Şablonları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F2F6F4;
+    --surface: #FFFFFF;
+    --ink: #16241F;
+    --muted: #5C6E67;
+    --accent: #0E7C66;
+    --accent-deep: #0A5B4B;
+    --accent-soft: #DCEEE7;
+    --line: #DCE4E0;
+    --edit: #A9702E;
+    --edit-soft: #F3E4D2;
+    --danger: #B5442E;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent-soft); }
+
+  h1,h2,.display{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+  }
+
+  a{ color:var(--accent-deep); }
+
+  /* ---------- Header ---------- */
+  header.top{
+    position:sticky; top:0; z-index:30;
+    background:rgba(242,246,244,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    max-width:1040px; margin:0 auto;
+    padding:18px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px;
+  }
+  .brand{ display:flex; flex-direction:column; gap:2px; }
+  .brand .name{ font-size:1.35rem; }
+  .brand .sub{ color:var(--muted); font-size:0.85rem; }
+
+  .mode-btn{
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:9px 16px;
+    border-radius:999px;
+    font-size:0.88rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .mode-btn:hover{ border-color:var(--accent); }
+  .mode-btn.active{
+    background:var(--edit-soft);
+    border-color:var(--edit);
+    color:var(--edit);
+  }
+  .mode-btn svg{ width:15px; height:15px; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    max-width:1040px; margin:0 auto;
+    padding:20px 24px 0;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .search-row{ display:flex; gap:10px; }
+  .search-row input[type="search"]{
+    flex:1;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:11px 14px;
+    font-size:0.95rem;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+  }
+  .search-row input[type="search"]:focus{ outline:2px solid var(--accent); outline-offset:-1px; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    padding:6px 13px;
+    border-radius:999px;
+    font-size:0.82rem;
+    font-weight:500;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .chip.active{
+    background:var(--accent-deep);
+    border-color:var(--accent-deep);
+    color:#fff;
+  }
+
+  .edit-banner{
+    display:none;
+    max-width:1040px; margin:14px auto 0; padding:0 24px;
+  }
+  .edit-banner.show{ display:block; }
+  .edit-banner .inner{
+    background:var(--edit-soft);
+    border:1px solid var(--edit);
+    color:var(--edit-deep,#7A4B1D);
+    border-radius:var(--radius);
+    padding:12px 16px;
+    font-size:0.85rem;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    flex-wrap:wrap;
+  }
+  .edit-banner button{
+    border:none; background:var(--edit); color:#fff;
+    padding:8px 14px; border-radius:7px; font-weight:600;
+    font-size:0.82rem; cursor:pointer;
+  }
+  .edit-tools{ display:flex; gap:8px; flex-wrap:wrap; }
+  .edit-tools .ghost{
+    background:transparent; border:1px solid var(--edit); color:var(--edit);
+  }
+
+  /* ---------- Content ---------- */
+  main{ max-width:1040px; margin:0 auto; padding:28px 24px 80px; }
+
+  .group{ margin-bottom:36px; }
+  .group-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:12px; gap:12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+  .group-head h2{ font-size:1.15rem; margin:0; }
+  .group-head .count{ color:var(--muted); font-size:0.82rem; }
+
+  .cards{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  }
+  @media (max-width:680px){ .cards{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    display:flex; flex-direction:column; gap:8px;
+    position:relative;
+  }
+  .card .card-top{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .card .label{
+    font-size:0.78rem; font-weight:600; color:var(--accent-deep);
+    text-transform:none;
+  }
+  .card .label[contenteditable="true"]{
+    outline:1px dashed var(--edit); border-radius:4px; padding:1px 4px;
+  }
+  .card .badge{
+    font-size:0.72rem; color:var(--muted); background:var(--bg);
+    border:1px solid var(--line); border-radius:999px; padding:2px 8px;
+  }
+  .card .text{
+    font-size:0.92rem; color:var(--ink); white-space:pre-wrap;
+    min-height:1.2em;
+  }
+  .card .text[contenteditable="true"]{
+    outline:1px dashed var(--edit); border-radius:4px; padding:4px 6px;
+  }
+  .card .card-bottom{
+    display:flex; justify-content:flex-end; gap:6px; margin-top:2px;
+  }
+  .card button.copy{
+    border:1px solid var(--line); background:var(--bg);
+    color:var(--muted); font-size:0.78rem; font-weight:500;
+    padding:5px 10px; border-radius:7px; cursor:pointer;
+    display:flex; align-items:center; gap:5px;
+  }
+  .card button.copy:hover{ border-color:var(--accent); color:var(--accent-deep); }
+  .card button.copy.copied{ background:var(--accent-soft); color:var(--accent-deep); border-color:var(--accent); }
+  .card button.del{
+    border:1px solid var(--danger); background:transparent; color:var(--danger);
+    font-size:0.78rem; padding:5px 10px; border-radius:7px; cursor:pointer;
+  }
+
+  .add-card{
+    border:1px dashed var(--line); border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:0.85rem; font-weight:600;
+    cursor:pointer; min-height:72px; background:transparent;
+  }
+  .add-card:hover{ border-color:var(--accent); color:var(--accent-deep); }
+
+  .empty{ color:var(--muted); font-size:0.9rem; padding:40px 0; text-align:center; }
+
+  /* ---------- Modal ---------- */
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(22,36,31,0.45);
+    display:none; align-items:center; justify-content:center; z-index:50;
+    padding:20px;
+  }
+  .modal-bg.show{ display:flex; }
+  .modal{
+    background:var(--surface); border-radius:14px; padding:26px;
+    width:100%; max-width:340px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.18);
+  }
+  .modal h3{ margin:0 0 4px; font-family:'Fraunces',serif; font-size:1.2rem; }
+  .modal p{ margin:0 0 16px; color:var(--muted); font-size:0.85rem; }
+  .modal input[type="password"]{
+    width:100%; padding:11px 13px; border-radius:8px;
+    border:1px solid var(--line); font-size:0.95rem;
+    font-family:'Inter',sans-serif; margin-bottom:6px;
+  }
+  .modal input[type="password"]:focus{ outline:2px solid var(--accent); outline-offset:-1px; }
+  .modal .err{ color:var(--danger); font-size:0.8rem; min-height:1.1em; margin-bottom:8px; }
+  .modal .row{ display:flex; gap:8px; margin-top:8px; }
+  .modal button{
+    flex:1; padding:10px; border-radius:8px; border:none;
+    font-weight:600; font-size:0.88rem; cursor:pointer;
+  }
+  .modal button.confirm{ background:var(--accent-deep); color:#fff; }
+  .modal button.cancel{ background:var(--bg); color:var(--ink); }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:11px 20px; border-radius:999px;
+    font-size:0.85rem; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+    z-index:60;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer{
+    max-width:1040px; margin:0 auto; padding:0 24px 40px;
+    color:var(--muted); font-size:0.78rem;
+  }
+
+  input[type="file"]{ display:none; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="name display">Lara Smile — Mesaj Şablonları</div>
+      <div class="sub">Ekip için WhatsApp takip metinleri</div>
+    </div>
+    <button class="mode-btn" id="modeBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span id="modeBtnText">Düzenle</span>
+    </button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-row">
+    <input type="search" id="searchInput" placeholder="Şablon veya kişi ara…">
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="edit-banner" id="editBanner">
+  <div class="inner">
+    <span>Düzenleme modu açık — metinlere tıklayıp değiştirebilirsin. Bitirince kaydet.</span>
+    <div class="edit-tools">
+      <button class="ghost" id="exportBtn" type="button">Dışa aktar (.json)</button>
+      <button class="ghost" id="importBtn" type="button">İçe aktar</button>
+      <button id="saveBtn" type="button">Kaydet</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="importFile" accept="application/json">
+
+<main id="main"></main>
+
+<footer>
+  Değişiklikler bu tarayıcıya kaydedilir (localStorage). Şablonları ekip arkadaşlarınla paylaşmak için düzenleme modunda "Dışa aktar" ile .json dosyası indirip GitHub'daki dosyanın yerine koyabilirsin.
+</footer>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>Düzenlemeye devam et</h3>
+    <p>Şablonları değiştirmek için şifreyi gir.</p>
+    <input type="password" id="pwInput" placeholder="Şifre" autocomplete="off">
+    <div class="err" id="pwErr"></div>
+    <div class="row">
+      <button class="cancel" id="pwCancel" type="button">Vazgeç</button>
+      <button class="confirm" id="pwConfirm" type="button">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var EDIT_PASSWORD = "4505096";
+  var STORAGE_KEY = "larasmile_templates_v1";
+
+  var DEFAULT_GROUPS = [
+    {
+      id:"burak", title:"Burak",
+      templates:[
+        {label:"LS Follow up 1", tag:"LS", text:"Hey! I called you and sent a couple of text messages, but I didn't hear back...\n\nWhere should we go from here?"},
+        {label:"LS Follow Up 2", tag:"LS", text:"Hi! How are you??\nAre you still interested?"},
+        {label:"LSP Follow up 3", tag:"LSP", text:"Hello, I hope you're doing well.\nI just wanted to check if now is a good time to move forward with your dental treatment.\nI'd be happy to assist with planning and organizing your visit whenever you're ready."},
+        {label:"LS Quote", tag:"LS", text:"Hello! Have you had a chance to review the treatment plan? I can give you a quick call if you are available."}
+      ]
+    },
+    {
+      id:"murat", title:"Murat",
+      templates:[
+        {label:"LS Follow up 1", tag:"LS", text:"Hi. How are you? Our dentists send you their greetings. Could you take a closer look at the plan? I can answer your questions about it.\nI can send you a few before afters that are similar to your treatment. You can find more on our webpage: https://larasmile.com/before-after/\nYou know that you can decide the teeth forms and colours. You can see the variations. I can clear it once again.\nI send you several instructions to follow before the treatment."},
+        {label:"LS Follow up 2", tag:"LS", text:"Hope you are doing well. I will be making video consultations through Whatsapp today and tomorrow. Just let me know if you like to set an appointment. I can explain the procedure to you. Or I can build alternative plans with the dentists.\n\nI send you what you should consider before you leave."},
+        {label:"LS Follow up 3", tag:"LS", text:"I send you our reviews online to further assist you with your research by the way.\nhttps://www.trustpilot.com/review/larasmile.com"},
+        {label:"LSP Follow up 4", tag:"LSP", text:"Hi It was me the one calling. I could not hear from you. Thats why I was calling.\n\nCould you check our plan, before afters, reviews, preoperative instructions and things to consider? We havent made a video consultation either. You can just let me know how we can help you. If there is a specific time you want to be contacted, I can contact you then. I wouldnt like to bother you with text messages.\n\nHope to hear from you."},
+        {label:"LSP Follow up 5", tag:"LSP", text:"Sorry to bother you. Because I haven't received any answer from you, I was calling you. I guess you are not planning to start treatment recently. You can contact us anytime with your questions. I will be ready to answer them.\n\nSee you. Have a healthy day."}
+      ]
+    },
+    {
+      id:"ilk-mesaj", title:"İlk Mesaj",
+      templates:[
+        {label:"First Message — Lara Smile Premium", tag:"LSP", text:"Hello [Kişi adı] and welcome! 😊\nMy name is [Müşteri sorumlu kullanıcı] from Lara Smile Dental Clinic, and I'll be happy to assist you with your dental treatment.\nTo prepare an initial assessment and treatment plan, could you please send me some clear photos of your teeth? 📸\nOnce I receive them, I'll be happy to guide you through the next steps. 🌸"}
+      ]
+    },
+    {
+      id:"cemre", title:"Cemre",
+      templates:[
+        {label:"LS followup 1", tag:"LS", text:"Hi [Müşteri ad] 😊🦷\nDid you get your Dental Treatment Inquiry taken care of?"},
+        {label:"LS followup 2", tag:"LS", text:"Hi [Müşteri ad] 🤔🦷\nDid you have a chance to consider your Dental Treatment options? I'm here if you have any questions."},
+        {label:"LS followup 3", tag:"LS", text:"Hi [Müşteri ad] 🦷\nIf you're still planning to have your Dental Treatment. Let me know so I can take care of it?"},
+        {label:"LS followup 4", tag:"LS", text:"Hi [Müşteri ad] 🦷\nI hope you're doing well. Have you made any decisions regarding your Dental Treatment? Please feel free to message me whenever you're ready."},
+        {label:"LSP followup 5", tag:"LSP", text:"Hi [Müşteri ad] 🦷\nI just wanted to check in one last time regarding your dental inquiry. If you're still interested, simply let me know and I'll be happy to help."},
+        {label:"LS reminder 1", tag:"LS", text:"Hey [Müşteri ad]! 😊 Are you still with us? Just wanted to check in and see if you're still interested."},
+        {label:"LS reminder 2", tag:"LS", text:"Hi [Müşteri ad]! 🤔 I haven't heard from you for a while. Is everything okay? Please let me know if you need any help."}
+      ]
+    },
+    {
+      id:"mine", title:"Mine",
+      templates:[
+        {label:"LS No Answer", tag:"LS", text:"Hello, we tried to reach you by phone but unfortunately couldn't get through. 😊\n\nWhenever it is convenient for you, we would be happy to give you a call and discuss your treatment options and plans in detail. Please feel free to let us know a suitable time, and we will arrange the call accordingly."}
+      ]
+    },
+    {
+      id:"onur", title:"Onur",
+      templates:[
+        {label:"LS Reminder 1", tag:"LS", text:"Hello... How are you? I hope everything is going well. I'm writing to update you on your treatment plan. Are there any updates? Do you have any other questions? You can always write or call me about your treatment. Thank you."},
+        {label:"LS Reminder 2", tag:"LS", text:"Hello. How are you? I am Onur from Lara Smile. I hope everything is fine. I wanted to ask if you are more interested in your dental treatment. If you are still interested, I would like to help you. Thank you, have a nice day."},
+        {label:"LS Reminder 3", tag:"LS", text:"Hello. How have you been since our last meeting? I wanted to ask if there's been any progress on your treatment and travel plans. I'm always here for any further questions. Feel free to write or call me. Thank you. Have a nice day."},
+        {label:"LSP Reminder 4", tag:"LSP", text:"Hello, I'm Onur from Lara Smile Dental Clinic. How are you? I'd like to ask if you're still interested in dental treatment. If so, please let me know so we can talk about your dental treatment."},
+        {label:"LS Reminder 5", tag:"LS", text:"Hello. It's been a while since we last talked about treatment. I wanted to ask if you've thought about it. If you have any questions, call or write. Thank you."},
+        {label:"LS Son Mesaj", tag:"LS", text:"Hello....\n\nWe tried to contact you regarding the treatment process. We understand that due to your busy schedule, you might not have been able to respond.\nLara Smile Dental Clinic offers top-tier dental care using the latest technology and FDA-approved products, in Antalya, Turkey.\nI would like to ask you if you are still interested in a dental treatment.\n\nIf you have any questions about your dental needs, please don't hesitate to contact us. 🌟\n\nWe are always here for you. 🦷❤️\nStay healthy and keep smiling! 😊\nBest regards\nThe Lara Smile Premium Dental Clinic Team 🦷"}
+      ]
+    },
+    {
+      id:"rusca", title:"Rusça",
+      templates:[
+        {label:"Rusça LS 1", tag:"LS", text:"Здравствуйте... Как дела? Надеюсь, у вас всё хорошо. Пишу, чтобы сообщить вам о вашем плане лечения. Есть ли какие-либо новости? У вас есть ещё вопросы? Вы всегда можете написать или позвонить мне по поводу вашего лечения. Спасибо."},
+        {label:"Rusça LS 2", tag:"LS", text:"Здравствуйте.. Как вы? Надеюсь, все в порядке. Я хотел спросить, интересуетесь ли вы больше лечением зубов. Если вам все еще интересно, я хотел бы вам помочь. Спасибо, хорошего дня."},
+        {label:"Rusça LS 3", tag:"LS", text:"Здравствуйте. Как вы поживаете после нашей последней встречи? Хотела бы узнать, есть ли какие-либо подвижки в вашем лечении и планах поездки. Я всегда готова ответить на любые ваши вопросы. Не стесняйтесь писать или звонить мне. Спасибо. Хорошего дня."},
+        {label:"Rusça LSP 4", tag:"LSP", text:"Здравствуйте, я из стоматологической клиники Lara Smile. Как дела? Хотел бы узнать, интересует ли вас еще лечение зубов? Если да, пожалуйста, сообщите мне, чтобы мы могли обсудить ваше лечение."}
+      ]
+    },
+    {
+      id:"api", title:"Otomatik Takip (API) — Cevap Yok Serisi",
+      templates:[
+        {label:"Gün 1", tag:"API", text:"We'd love to connect at a convenient time for you to plan your prospective treatments and create our best packages for you."},
+        {label:"Gün 3", tag:"API", text:"Just a friendly reminder about the photos and X-rays so I can prepare the most accurate treatment plan for you. No rush, no pressure at all!"},
+        {label:"Gün 7", tag:"API", text:"Following up on your request, we've tried calling and messaging you a few times. We'd love to connect at a convenient time to discuss our life-changing treatment packages!"},
+        {label:"Gün 15", tag:"API", text:"Great things happened while you were away! We'd love for you to take advantage of our brand-new offers."},
+        {label:"Gün 45", tag:"API", text:"We're sorry we missed you! We've reached out a few times via phone and message but haven't heard back. To respect your space and keep our follow-ups efficient, we'll be stopping our outreach here. Thank you so much for your time, and with your permission, we'll remove your details from our active database."}
+      ]
+    }
+  ];
+
+  // ---- state ----
+  var groups = loadState();
+  var editing = false;
+  var activeFilter = "all";
+  var searchTerm = "";
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+  }
+
+  // ---- DOM refs ----
+  var mainEl = document.getElementById("main");
+  var chipsEl = document.getElementById("chips");
+  var modeBtn = document.getElementById("modeBtn");
+  var modeBtnText = document.getElementById("modeBtnText");
+  var editBanner = document.getElementById("editBanner");
+  var modalBg = document.getElementById("modalBg");
+  var pwInput = document.getElementById("pwInput");
+  var pwErr = document.getElementById("pwErr");
+  var toastEl = document.getElementById("toast");
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(function(){ toastEl.classList.remove("show"); }, 1800);
+  }
+
+  // ---- chips ----
+  function renderChips(){
+    chipsEl.innerHTML = "";
+    var all = document.createElement("div");
+    all.className = "chip" + (activeFilter === "all" ? " active" : "");
+    all.textContent = "Tümü";
+    all.onclick = function(){ activeFilter = "all"; render(); };
+    chipsEl.appendChild(all);
+
+    groups.forEach(function(g){
+      var c = document.createElement("div");
+      c.className = "chip" + (activeFilter === g.id ? " active" : "");
+      c.textContent = g.title;
+      c.onclick = function(){ activeFilter = g.id; render(); };
+      chipsEl.appendChild(c);
+    });
+  }
+
+  // ---- main render ----
+  function render(){
+    renderChips();
+    mainEl.innerHTML = "";
+    var term = searchTerm.trim().toLowerCase();
+    var anyVisible = false;
+
+    groups.forEach(function(g, gi){
+      if(activeFilter !== "all" && activeFilter !== g.id) return;
+
+      var visibleTemplates = g.templates
+        .map(function(t, ti){ return {t:t, ti:ti}; })
+        .filter(function(o){
+          if(!term) return true;
+          return (o.t.label + " " + o.t.text + " " + g.title).toLowerCase().indexOf(term) !== -1;
+        });
+
+      if(!editing && visibleTemplates.length === 0) return;
+      anyVisible = true;
+
+      var section = document.createElement("section");
+      section.className = "group";
+
+      var head = document.createElement("div");
+      head.className = "group-head";
+      var h2 = document.createElement("h2");
+      h2.textContent = g.title;
+      var count = document.createElement("span");
+      count.className = "count";
+      count.textContent = g.templates.length + " şablon";
+      head.appendChild(h2);
+      head.appendChild(count);
+      section.appendChild(head);
+
+      var cardsWrap = document.createElement("div");
+      cardsWrap.className = "cards";
+
+      visibleTemplates.forEach(function(o){
+        cardsWrap.appendChild(renderCard(g, gi, o.t, o.ti));
+      });
+
+      if(editing){
+        var addCard = document.createElement("div");
+        addCard.className = "add-card";
+        addCard.textContent = "+ Şablon ekle";
+        addCard.onclick = function(){
+          g.templates.push({label:"Yeni şablon", tag:g.templates[0]?g.templates[0].tag:"LS", text:"Metni buraya yaz…"});
+          render();
+        };
+        cardsWrap.appendChild(addCard);
+      }
+
+      section.appendChild(cardsWrap);
+      mainEl.appendChild(section);
+    });
+
+    if(!anyVisible){
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Aramanla eşleşen şablon bulunamadı.";
+      mainEl.appendChild(empty);
+    }
+  }
+
+  function renderCard(group, gi, tpl, ti){
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var top = document.createElement("div");
+    top.className = "card-top";
+
+    var label = document.createElement("div");
+    label.className = "label";
+    label.textContent = tpl.label;
+    if(editing){
+      label.contentEditable = "true";
+      label.addEventListener("input", function(){ tpl.label = label.textContent; });
+    }
+
+    var badge = document.createElement("div");
+    badge.className = "badge";
+    badge.textContent = tpl.tag || "";
+
+    top.appendChild(label);
+    top.appendChild(badge);
+
+    var text = document.createElement("div");
+    text.className = "text";
+    text.textContent = tpl.text;
+    if(editing){
+      text.contentEditable = "true";
+      text.addEventListener("input", function(){ tpl.text = text.textContent; });
+    }
+
+    var bottom = document.createElement("div");
+    bottom.className = "card-bottom";
+
+    var copyBtn = document.createElement("button");
+    copyBtn.className = "copy";
+    copyBtn.type = "button";
+    copyBtn.textContent = "Kopyala";
+    copyBtn.onclick = function(){
+      var val = editing ? text.textContent : tpl.text;
+      navigator.clipboard.writeText(val).then(function(){
+        copyBtn.textContent = "Kopyalandı";
+        copyBtn.classList.add("copied");
+        setTimeout(function(){
+          copyBtn.textContent = "Kopyala";
+          copyBtn.classList.remove("copied");
+        }, 1400);
+      });
+    };
+    bottom.appendChild(copyBtn);
+
+    if(editing){
+      var delBtn = document.createElement("button");
+      delBtn.className = "del";
+      delBtn.type = "button";
+      delBtn.textContent = "Sil";
+      delBtn.onclick = function(){
+        if(confirm('"' + tpl.label + '" şablonunu silmek istediğine emin misin?')){
+          group.templates.splice(ti, 1);
+          render();
+        }
+      };
+      bottom.appendChild(delBtn);
+    }
+
+    card.appendChild(top);
+    card.appendChild(text);
+    card.appendChild(bottom);
+    return card;
+  }
+
+  // ---- search ----
+  document.getElementById("searchInput").addEventListener("input", function(e){
+    searchTerm = e.target.value;
+    render();
+  });
+
+  // ---- edit mode toggle ----
+  modeBtn.addEventListener("click", function(){
+    if(editing){
+      exitEditing();
+    }else{
+      openModal();
+    }
+  });
+
+  function openModal(){
+    pwInput.value = "";
+    pwErr.textContent = "";
+    modalBg.classList.add("show");
+    setTimeout(function(){ pwInput.focus(); }, 50);
+  }
+  function closeModal(){ modalBg.classList.remove("show"); }
+
+  document.getElementById("pwCancel").addEventListener("click", closeModal);
+  modalBg.addEventListener("click", function(e){ if(e.target === modalBg) closeModal(); });
+
+  function tryUnlock(){
+    if(pwInput.value === EDIT_PASSWORD){
+      closeModal();
+      enterEditing();
+    }else{
+      pwErr.textContent = "Şifre yanlış, tekrar dene.";
+      pwInput.value = "";
+      pwInput.focus();
+    }
+  }
+  document.getElementById("pwConfirm").addEventListener("click", tryUnlock);
+  pwInput.addEventListener("keydown", function(e){ if(e.key === "Enter") tryUnlock(); });
+
+  function enterEditing(){
+    editing = true;
+    modeBtn.classList.add("active");
+    modeBtnText.textContent = "Düzenleniyor";
+    editBanner.classList.add("show");
+    render();
+  }
+  function exitEditing(){
+    if(!confirm("Düzenleme modundan çıkmadan önce kaydettin mi? Kaydetmeden çıkarsan son değişiklikler bu oturumda kalır ama sayfa yenilenirse kaybolabilir.")){
+      return;
+    }
+    editing = false;
+    modeBtn.classList.remove("active");
+    modeBtnText.textContent = "Düzenle";
+    editBanner.classList.remove("show");
+    render();
+  }
+
+  document.getElementById("saveBtn").addEventListener("click", function(){
+    saveState();
+    showToast("Kaydedildi");
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(groups, null, 2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "larasmile-sablonlar.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  var importFile = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        var parsed = JSON.parse(evt.target.result);
+        if(!Array.isArray(parsed)) throw new Error("bad format");
+        groups = parsed;
+        saveState();
+        render();
+        showToast("İçe aktarıldı");
+      }catch(err){
+        alert("Dosya okunamadı. Geçerli bir şablon .json dosyası seç.");
+      }
+    };
+    reader.readAsText(file);
+    importFile.value = "";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
