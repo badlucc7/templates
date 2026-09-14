@@ -478,11 +478,35 @@
       head.className = "group-head";
       var h2 = document.createElement("h2");
       h2.textContent = g.title;
+      if(editing){
+        h2.contentEditable = "true";
+        h2.addEventListener("input", function(){ g.title = h2.textContent; });
+        h2.addEventListener("blur", function(){ if(!h2.textContent.trim()){ h2.textContent = g.title = "İsimsiz"; } });
+      }
+      var headRight = document.createElement("div");
+      headRight.style.display = "flex";
+      headRight.style.alignItems = "center";
+      headRight.style.gap = "10px";
       var count = document.createElement("span");
       count.className = "count";
       count.textContent = g.templates.length + " şablon";
+      headRight.appendChild(count);
+      if(editing){
+        var delGroupBtn = document.createElement("button");
+        delGroupBtn.className = "del";
+        delGroupBtn.type = "button";
+        delGroupBtn.textContent = "Kişiyi sil";
+        delGroupBtn.onclick = function(){
+          if(confirm('"' + g.title + '" ve tüm şablonlarını silmek istediğine emin misin?')){
+            groups.splice(gi, 1);
+            if(activeFilter === g.id) activeFilter = "all";
+            render();
+          }
+        };
+        headRight.appendChild(delGroupBtn);
+      }
       head.appendChild(h2);
-      head.appendChild(count);
+      head.appendChild(headRight);
       section.appendChild(head);
 
       var cardsWrap = document.createElement("div");
@@ -512,6 +536,19 @@
       empty.className = "empty";
       empty.textContent = "Aramanla eşleşen şablon bulunamadı.";
       mainEl.appendChild(empty);
+    }
+
+    if(editing && activeFilter === "all"){
+      var addGroup = document.createElement("div");
+      addGroup.className = "add-card";
+      addGroup.style.marginTop = "4px";
+      addGroup.textContent = "+ Yeni kişi ekle";
+      addGroup.onclick = function(){
+        var newId = "custom-" + Date.now();
+        groups.push({ id:newId, title:"Yeni kişi", templates:[] });
+        render();
+      };
+      mainEl.appendChild(addGroup);
     }
   }
 
